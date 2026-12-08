@@ -1,76 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import './Hero.css';
 
-function AnimatedPortrait({ currentImage, onPortraitHover, isPortraitHovered }) {
-    const [animationImage, setAnimationImage] = useState(0);
-    const intervalRef = useRef(null);
-
-    const animationImages = [
-        '/portrait/me1.png',
-        '/portrait/me2.png',
-        '/portrait/me3.png'
-    ];
-
-    useEffect(() => {
-        if (isPortraitHovered) {
-            intervalRef.current = setInterval(() => {
-                setAnimationImage(prev => (prev + 1) % animationImages.length);
-            }, 500);
-        } else {
-            if (intervalRef.current) {
-                clearInterval(intervalRef.current);
-                intervalRef.current = null;
-            }
-            setAnimationImage(0);
-        }
-
-        return () => {
-            if (intervalRef.current) {
-                clearInterval(intervalRef.current);
-            }
-        };
-    }, [isPortraitHovered, animationImages.length]);
-
-    const displayImage = isPortraitHovered ? animationImages[animationImage] : currentImage;
-
-    return (
-        <div
-            className="animated-portrait"
-            onMouseEnter={() => onPortraitHover(true)}
-            onMouseLeave={() => onPortraitHover(false)}
-        >
-            <img
-                src={displayImage}
-                alt="Siddharth - Full Stack Developer"
-            />
-        </div>
-    );
-}
-
-
-function Slime({ position }) {
-    const [isJumping, setIsJumping] = React.useState(false);
-
-    React.useEffect(() => {
-        setIsJumping(true);
-        const timer = setTimeout(() => setIsJumping(false), 500);
-        return () => clearTimeout(timer);
-    }, [position.x]);
-
-    return (
-        <div
-            className={`slime-container ${isJumping ? 'jumping' : ''}`}
-            style={{
-                left: position.x,
-                bottom: position.y,
-                '--jump-distance': position.y === '30%' ? '40px' : '0px',
-                transition: 'all 2s cubic-bezier(0.34, 1.56, 0.64, 1)'
-            }}
-        >
-            <div className="slime"></div>
-        </div>
-    );
-}
+const Lanyard = lazy(() => import('./Lanyard'));
 
 // Typewriter effect for role text
 function TypewriterText() {
@@ -113,55 +44,71 @@ function TypewriterText() {
 }
 
 export default function Hero() {
-    const [slimePos, setSlimePos] = useState({ x: 0, y: 0 });
-    const [portraitImage, setPortraitImage] = useState('/portrait/me1.png');
-    const [isPortraitHovered, setIsPortraitHovered] = useState(false);
+    const [slimePos, setSlimePos] = useState({ x: 0, y: 0, ready: false });
     const [showHireModal, setShowHireModal] = useState(false);
+    const [bumpedBtn, setBumpedBtn] = useState(null);
+    const [showLanyard, setShowLanyard] = useState(false);
+    const [isMobile, setIsMobile] = useState(() =>
+        typeof window !== 'undefined' && window.innerWidth <= 768
+    );
     const [isJumping, setIsJumping] = useState(false);
+    const [facingLeft, setFacingLeft] = useState(false);
+    const [jumpKey, setJumpKey] = useState(0);
+    const activeButtonRef = useRef(0);
+    const jumpTimerRef = useRef(null);
+    const bumpTimerRef = useRef(null);
     const buttonsRef = useRef([]);
     const heroRef = useRef(null);
 
-    // Position slime centered on top of a button
-    const moveSlimeToButton = (index) => {
+    // Position slime centered and flush on top of a button
+    const moveSlimeToButton = (index, animate = true) => {
         const btn = buttonsRef.current[index];
-        if (!btn) return;
+        const container = btn?.parentElement;
+        if (!btn || !container) return;
 
-        const container = btn.parentElement;
-        if (!container) return;
+        const x = btn.offsetLeft + btn.offsetWidth / 2;
+        const y = container.offsetHeight - btn.offsetTop;
 
-        // Position relative to hero-buttons container
-        const x = btn.offsetLeft + (btn.offsetWidth / 2);
-        const y = container.offsetHeight - btn.offsetTop + 10; // 10px gap above button
+        activeButtonRef.current = index;
+        setSlimePos(prev => {
+            if (animate && prev.ready && Math.abs(x - prev.x) > 1) {
+                setFacingLeft(x < prev.x);
+            }
+            return { x, y, ready: true };
+        });
 
-        setSlimePos({ x, y });
+        if (!animate) return;
+
+        setJumpKey(k => k + 1);
         setIsJumping(true);
-        setTimeout(() => setIsJumping(false), 600);
+        clearTimeout(jumpTimerRef.current);
+        clearTimeout(bumpTimerRef.current);
+        bumpTimerRef.current = setTimeout(() => {
+            setBumpedBtn(index);
+            setTimeout(() => setBumpedBtn(b => (b === index ? null : b)), 340);
+        }, 590);
+        jumpTimerRef.current = setTimeout(() => setIsJumping(false), 750);
     };
 
-    // Default: sit on first button after mount
+    // Snap onto first button on mount, defer heavy Three.js Lanyard until after first paint
     useEffect(() => {
-        const timer = setTimeout(() => moveSlimeToButton(0), 300);
-        return () => clearTimeout(timer);
-    }, []);
-
-    // Recalculate on window resize to ensure slime stays on target
-    useEffect(() => {
+        moveSlimeToButton(0, false);
+        const idleId = window.requestIdleCallback
+            ? window.requestIdleCallback(() => setShowLanyard(true), { timeout: 250 })
+            : setTimeout(() => setShowLanyard(true), 120);
         const handleResize = () => {
-            // Find which button the slime is currently closer to
-            if (slimePos.x > 0) {
-                const btn1 = buttonsRef.current[0];
-                const btn2 = buttonsRef.current[1];
-                if (btn1 && btn2) {
-                    const dist1 = Math.abs(slimePos.x - (btn1.offsetLeft + btn1.offsetWidth / 2));
-                    const dist2 = Math.abs(slimePos.x - (btn2.offsetLeft + btn2.offsetWidth / 2));
-                    moveSlimeToButton(dist1 < dist2 ? 0 : 1);
-                }
-            }
+            setIsMobile(window.innerWidth <= 768);
+            moveSlimeToButton(activeButtonRef.current, false);
         };
-
         window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, [slimePos]);
+        return () => {
+            window.removeEventListener('resize', handleResize);
+            if (window.cancelIdleCallback) window.cancelIdleCallback(idleId);
+            else clearTimeout(idleId);
+            clearTimeout(jumpTimerRef.current);
+            clearTimeout(bumpTimerRef.current);
+        };
+    }, []);
 
     return (
         <section id="hero" className="hero" ref={heroRef}>
@@ -178,21 +125,25 @@ export default function Hero() {
                 <div className="hero-buttons">
                     {/* Slime sits on top of buttons */}
                     <div
-                        className={`slime-container ${isJumping ? 'jumping' : ''}`}
+                        className={`slime-container ${facingLeft ? 'facing-left' : ''}`}
                         style={{
                             left: `${slimePos.x}px`,
                             bottom: `${slimePos.y}px`,
-                            transition: 'left 0.6s cubic-bezier(0.25, 1, 0.5, 1), bottom 0.6s cubic-bezier(0.25, 1, 0.5, 1)'
+                            opacity: slimePos.ready ? 1 : 0,
+                            transition: slimePos.ready
+                                ? 'left 0.52s cubic-bezier(0.32, 0, 0.25, 1) 0.1s, bottom 0.52s cubic-bezier(0.32, 0, 0.25, 1) 0.1s'
+                                : 'none'
                         }}
                     >
-                        <div className="slime"></div>
+                        <div key={jumpKey} className={`slime-arc ${isJumping ? 'jumping' : ''}`}>
+                            <div className="slime"></div>
+                        </div>
                     </div>
                     <a
                         ref={el => buttonsRef.current[0] = el}
                         href="#"
-                        className="hero-btn"
+                        className={`hero-btn ${bumpedBtn === 0 ? 'ui-bump' : ''}`}
                         onMouseEnter={() => moveSlimeToButton(0)}
-                        onMouseLeave={() => setPortraitImage('/portrait/me1.png')}
                         onClick={(e) => {
                             e.preventDefault();
                             setShowHireModal(true);
@@ -203,9 +154,8 @@ export default function Hero() {
                     <a
                         ref={el => buttonsRef.current[1] = el}
                         href="/Resume.pdf"
-                        className="hero-btn secondary"
+                        className={`hero-btn secondary ${bumpedBtn === 1 ? 'ui-bump' : ''}`}
                         onMouseEnter={() => moveSlimeToButton(1)}
-                        onMouseLeave={() => setPortraitImage('/portrait/me1.png')}
                         target="_blank"
                         rel="noopener noreferrer"
                     >
@@ -219,11 +169,29 @@ export default function Hero() {
                 </div>
             </div>
 
-            <AnimatedPortrait
-                currentImage={portraitImage}
-                onPortraitHover={setIsPortraitHovered}
-                isPortraitHovered={isPortraitHovered}
-            />
+            <div className="hero-lanyard">
+                {showLanyard && (
+                    <Suspense fallback={null}>
+                        <Lanyard
+                            frontImage="/portrait/face.png"
+                            backImage="/portrait/face.png"
+                            imageFit="badge"
+                            cardColor="#1e1b18"
+                            finish="glossy"
+                            cornerRadius={0.22}
+                            anchor={isMobile ? 'center' : 'right'}
+                            size={isMobile ? 0.56 : 0.52}
+                            strapLength={0.34}
+                            strapColor="#1e1b18"
+                            metal="silver"
+                            breeze={0.45}
+                            damping={0.45}
+                            elasticity={0.6}
+                        />
+                    </Suspense>
+                )}
+                <span className="lanyard-hint">DRAG • THROW • CLICK TO FLIP</span>
+            </div>
 
             {showHireModal && (
                 <div className="hire-modal-overlay" onClick={() => setShowHireModal(false)}>

@@ -1,37 +1,37 @@
-/* Animated Portrait Styling */
-.animated-portrait {
-  position: relative;
+/* Full-Screen Interactive 3D Lanyard Stage */
+.hero-lanyard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 3;
-  max-width: 550px;
-  width: 100%;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: transform 0.3s ease;
 }
 
-.animated-portrait:hover {
-  transform: scale(1.03);
-}
-
-.animated-portrait img {
-  width: 100%;
-  height: auto;
-  display: block;
-  image-rendering: pixelated;
+.lanyard-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 73%;
+  transform: translateX(-50%);
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.42rem;
+  color: rgba(22, 22, 29, 0.55);
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* Hero Section */
 .hero {
   position: relative;
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: space-between;
   text-align: left;
-  color: white;
-  padding: 0 8%;
+  color: #16161d;
+  padding: 90px 8% 30px;
   z-index: 10;
-  margin-top: 70px;
+  margin-top: 0;
   box-sizing: border-box;
   width: 100%;
   max-width: 100vw;
@@ -40,7 +40,7 @@
   gap: 4rem;
 }
 
-/* Subtle dark overlay for depth */
+/* Subtle light vignette overlay */
 .hero::before {
   content: '';
   position: absolute;
@@ -48,23 +48,20 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(180deg,
-      rgba(0, 0, 0, 0.2) 0%,
-      rgba(0, 0, 0, 0.05) 50%,
-      rgba(0, 0, 0, 0.2) 100%);
+  background: transparent;
   pointer-events: none;
   z-index: 1;
 }
 
 /* Hero Content */
 .hero-content {
-  max-width: 700px;
+  max-width: 580px;
   width: 100%;
   position: relative;
-  z-index: 2;
+  z-index: 4;
   padding: 0;
   box-sizing: border-box;
-  flex: 1.5;
+  pointer-events: none;
 }
 
 /* Greeting line */
@@ -72,10 +69,11 @@
   display: block;
   font-family: 'Courier New', monospace;
   font-size: 0.9rem;
-  color: #e6c521;
+  color: #b8292f;
+  font-weight: bold;
   letter-spacing: 4px;
   margin-bottom: 15px;
-  opacity: 0.9;
+  opacity: 0.95;
 }
 
 /* Name */
@@ -85,29 +83,30 @@
   font-family: 'Press Start 2P', cursive;
   line-height: 1.2;
   text-align: left;
-  color: #ffffff;
+  color: #1e1b18;
 }
 
 .hero-dot {
-  color: #e6c521;
+  color: #b8292f;
 }
 
 /* Typewriter role */
 .hero-role {
   font-family: 'Courier New', monospace;
   font-size: 1.3rem;
-  color: #e0e0e0;
+  color: #2c2824;
   margin: 0 0 20px 0;
   min-height: 2rem;
   line-height: 1.5;
+  font-weight: bold;
 }
 
 .typewriter-text {
-  color: #e6c521;
+  color: #b8292f;
 }
 
 .typewriter-cursor {
-  color: #e6c521;
+  color: #1e1b18;
   animation: cursorBlink 0.8s infinite;
   font-weight: bold;
 }
@@ -121,7 +120,7 @@
 .hero-tagline {
   font-family: 'Courier New', monospace;
   font-size: 1rem;
-  color: #888888;
+  color: #5c564e;
   margin: 0 0 0 0;
   line-height: 1.6;
   letter-spacing: 1px;
@@ -129,7 +128,7 @@
 
 /* Highlight */
 .highlight {
-  color: #e6c521;
+  color: #b8292f;
 }
 
 /* Hero Buttons */
@@ -146,6 +145,7 @@
 
 .hero-btn {
   font-family: 'Press Start 2P', cursive;
+  pointer-events: auto;
   font-size: 0.75rem;
   padding: 1rem 2rem;
   min-width: 170px;
@@ -155,8 +155,8 @@
   letter-spacing: 2px;
   transition: all 0.15s ease;
   position: relative;
-  background: #e6c521;
-  color: #1a1a1a;
+  background: #b8292f;
+  color: #fffdf8;
   text-decoration: none;
   display: inline-block;
 
@@ -168,7 +168,7 @@
     left: 3px;
     right: 3px;
     bottom: 3px;
-    border: 2px dashed #000;
+    border: 2px dashed rgba(255, 253, 248, 0.65);
     border-radius: 2px;
     pointer-events: none;
   }
@@ -176,39 +176,39 @@
 
 .hero-btn:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 #000;
-  background-color: #c41e1e;
-  color: #fff;
+  box-shadow: 6px 6px 0 #1e1b18;
+  background-color: #1e1b18;
+  color: #fffdf8;
   transition: all 0.1s ease;
 }
 
 .hero-btn:hover::after {
-  border-color: #fff;
+  border-color: rgba(255, 253, 248, 0.5);
 }
 
 .hero-btn:active {
   transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 #000;
+  box-shadow: 2px 2px 0 #1e1b18;
   transition: all 0.05s ease;
 }
 
 .hero-btn.secondary {
   background-color: transparent;
-  color: #e6c521;
-  border: 2px solid #e6c521;
+  color: #1e1b18;
+  border: 2px solid #1e1b18;
 
   &::after {
-    border-color: rgba(230, 197, 33, 0.3);
+    border-color: rgba(30, 27, 24, 0.3);
   }
 }
 
 .hero-btn.secondary:hover {
-  background-color: #c41e1e;
-  color: #fff;
-  border-color: #c41e1e;
+  background-color: #1e1b18;
+  color: #fffdf8;
+  border-color: #1e1b18;
 
   &::after {
-    border-color: #fff;
+    border-color: rgba(255, 253, 248, 0.5);
   }
 }
 
@@ -229,7 +229,7 @@
 
 .scroll-arrow {
   font-size: 0.7rem;
-  color: #e6c521;
+  color: #c41e1e;
   animation: scrollBounce 2s ease-in-out infinite;
 }
 
@@ -241,7 +241,7 @@
 .scroll-text {
   font-family: 'Press Start 2P', cursive;
   font-size: 0.45rem;
-  color: #888888;
+  color: #555562;
   letter-spacing: 3px;
 }
 
@@ -253,24 +253,45 @@
   z-index: 5;
   pointer-events: none;
   transform: translateX(-50%);
-  filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.3)) brightness(1.2);
-  opacity: 1;
+  filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.35)) brightness(1.15);
 }
 
-.hero .slime-container.jumping {
-  animation: heroJump 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+.hero .slime-container.facing-left {
+  transform: translateX(-50%) scaleX(-1);
+}
+
+.slime-arc {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  transform-origin: bottom center;
+  animation: slimeIdleSquash 0.9s linear infinite;
+}
+
+.slime-arc.jumping {
+  animation: heroJump 0.75s linear forwards;
 }
 
 @keyframes heroJump {
-  0% {
-    transform: translateX(-50%) translateY(0);
-  }
-  50% {
-    transform: translateX(-50%) translateY(-100px);
-  }
-  100% {
-    transform: translateX(-50%) translateY(0);
-  }
+  0%   { transform: translateY(0) scale(1, 1); }
+  10%  { transform: translateY(0) scale(1.24, 0.74); }
+  16%  { transform: translateY(-8px) scale(0.84, 1.24); }
+  26%  { transform: translateY(-44px) scale(0.88, 1.16); }
+  38%  { transform: translateY(-74px) scale(0.95, 1.06); }
+  48%  { transform: translateY(-82px) scale(1.04, 0.96); }
+  58%  { transform: translateY(-74px) scale(0.96, 1.05); }
+  70%  { transform: translateY(-40px) scale(0.86, 1.18); }
+  80%  { transform: translateY(0) scale(1.34, 0.66); }
+  88%  { transform: translateY(-8px) scale(0.92, 1.10); }
+  94%  { transform: translateY(0) scale(1.10, 0.90); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes slimeIdleSquash {
+  0%, 100% { transform: scale(1.08, 0.92); }
+  30%      { transform: scale(0.96, 1.05); }
+  55%      { transform: scale(1, 1); }
+  82%      { transform: scale(1.12, 0.88); }
 }
 
 .slime {
@@ -281,13 +302,16 @@
   height: 128px;
   background: url("/slimejump.png") 0 0 no-repeat;
   background-size: 1664px 128px;
-  animation: slimejump 0.8s steps(13) infinite;
+  animation: slimejump 0.9s steps(13) infinite;
   image-rendering: pixelated;
-  transform: scale(1.1);
-  transition: transform 0.3s ease-out;
+  transform-origin: bottom center;
+  transform: scale(1.3);
   pointer-events: none;
-  opacity: 1;
   z-index: 10;
+}
+
+.slime-arc.jumping .slime {
+  animation: slimejump 0.75s steps(13) infinite;
 }
 
 @keyframes slimejump {
@@ -321,16 +345,16 @@
 }
 
 .hire-modal {
-  background: #000;
-  border: 3px solid #e6c521;
+  background: #faf7ee;
+  border: 3px solid #1e1b18;
   padding: 2.5rem 2rem;
   max-width: 420px;
   width: 90%;
   position: relative;
   text-align: center;
-  color: #fff;
+  color: #1e1b18;
   font-family: 'Press Start 2P', cursive;
-  box-shadow: 8px 8px 0 #e6c521;
+  box-shadow: 8px 8px 0 #b8292f;
   animation: modalSlideIn 0.3s ease;
 }
 
@@ -352,14 +376,14 @@
   left: 5px;
   right: 5px;
   bottom: 5px;
-  border: 2px dashed #e6c521;
+  border: 2px dashed #16161d;
   pointer-events: none;
 }
 
 .hire-modal-title {
   font-family: 'Press Start 2P', cursive;
   font-size: 0.8rem;
-  color: #e6c521;
+  color: #16161d;
   margin: 0 0 2rem 0;
   letter-spacing: 2px;
 }
@@ -370,7 +394,7 @@
   right: 14px;
   background: none;
   border: none;
-  color: #e6c521;
+  color: #16161d;
   font-size: 1rem;
   font-family: 'Press Start 2P', cursive;
   cursor: pointer;
@@ -399,11 +423,11 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  color: #1a1a1a;
+  color: #fffdf8;
   text-decoration: none;
   font-size: 0.65rem;
   padding: 1rem 1.2rem;
-  background: #e6c521;
+  background: #1e1b18;
   border: none;
   transition: all 0.15s ease;
   font-family: 'Press Start 2P', cursive;
@@ -418,16 +442,16 @@
   left: 3px;
   right: 3px;
   bottom: 3px;
-  border: 2px dashed #000;
+  border: 2px dashed rgba(255, 253, 248, 0.45);
   pointer-events: none;
 }
 
 .hire-modal-phone:hover,
 .hire-modal-email:hover {
-  background: #c41e1e;
-  color: #fff;
+  background: #b8292f;
+  color: #fffdf8;
   transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 #e6c521;
+  box-shadow: 4px 4px 0 #1e1b18;
 }
 
 .hire-modal-phone:hover::after,
@@ -446,10 +470,18 @@
     min-height: 100vh;
   }
 
-  .animated-portrait {
-    max-width: 320px;
+  .hero-lanyard {
+    position: relative;
+    inset: auto;
+    max-width: 100%;
+    height: 420px;
     order: -1;
-    margin: 0 auto 20px auto;
+    margin: 40px auto 0 auto;
+  }
+
+  .lanyard-hint {
+    left: 50%;
+    bottom: 8px;
   }
 
   .hero-content {

@@ -1,6 +1,15 @@
 import "./Navbar.css";
 import { useState, useEffect, useRef } from 'react';
+import { useLenis } from 'lenis/react';
 import { Walk, Run, Attack } from './Sprite';
+
+const NAV_ITEMS = [
+  { id: 'hero', label: 'HOME' },
+  { id: 'about', label: 'ABOUT' },
+  { id: 'skills', label: 'SKILLS' },
+  { id: 'projects', label: 'PROJECTS' },
+  { id: 'contact', label: 'CONTACT' },
+];
 
 export default function Navbar() {
   const [activeTab, setActiveTab] = useState('hero');
@@ -8,45 +17,38 @@ export default function Navbar() {
   const [isJumping, setIsJumping] = useState(false);
   const [jumpKey, setJumpKey] = useState(0);
 
-  const navItems = [
-    { id: 'hero', label: 'HOME' },
-    { id: 'about', label: 'ABOUT' },
-    { id: 'skills', label: 'SKILLS' },
-    { id: 'projects', label: 'PROJECTS' },
-    { id: 'contact', label: 'CONTACT' },
-  ];
-  
-  // Navigation handler with smooth scrolling
+  const lastScrollRef = useRef(-999);
+  const activeTabRef = useRef('hero');
+
+  const lenis = useLenis(({ scroll }) => {
+    if (Math.abs(scroll - lastScrollRef.current) < 48) return;
+    lastScrollRef.current = scroll;
+
+    const scrollPos = scroll + 150;
+    for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
+      const section = document.getElementById(NAV_ITEMS[i].id);
+      if (section && scrollPos >= section.offsetTop) {
+        if (activeTabRef.current !== NAV_ITEMS[i].id) {
+          activeTabRef.current = NAV_ITEMS[i].id;
+          setActiveTab(NAV_ITEMS[i].id);
+        }
+        break;
+      }
+    }
+  });
+
+  // Navigation handler with Lenis smooth scrolling
   const handleNavClick = (itemId) => {
     setActiveTab(itemId);
     const element = document.getElementById(itemId);
     if (element) {
-      const offsetTop = element.offsetTop - 100; // Account for fixed navbar
-      window.scrollTo({
-        top: offsetTop,
-        behavior: 'smooth'
-      });
+      if (lenis) {
+        lenis.scrollTo(element, { offset: -100, duration: 1.2 });
+      } else {
+        window.scrollTo({ top: element.offsetTop - 100 });
+      }
     }
   };
-
-  // Update active tab on scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      const sections = navItems.map(item => document.getElementById(item.id)).filter(Boolean);
-      const scrollPos = window.scrollY + 150; // Offset for navbar
-      
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        if (section && scrollPos >= section.offsetTop) {
-          setActiveTab(navItems[i].id);
-          break;
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [navItems]);
   const speechMessages = [
     "I am sid",
     "CODE IS LIFE!", 
@@ -135,7 +137,7 @@ export default function Navbar() {
     >
       <div className="nav-container">
         <div className="nav-dots">
-          {navItems.map((item) => (
+          {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
               className={`nav-dot ${activeTab === item.id ? 'active' : ''}`}

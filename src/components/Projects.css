@@ -6,7 +6,7 @@
   width: 100%;
   max-width: 100vw;
   background: transparent;
-  color: #ffffff;
+  color: #16161d;
   font-family: 'Press Start 2P', cursive;
   padding: 80px 20px;
   text-align: center;
@@ -15,52 +15,38 @@
   z-index: 10;
 }
 
-/* Simple Walking Character Animation */
+/* Grounded Pixel Character (exact 96x64 frames) */
 .walking-character {
   position: absolute;
-  top: 22px;
-  left: -128px;
-  width: 128px;
-  height: 128px;
-  z-index: 5;
-  animation: walkAcross 25s linear infinite;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 64px;
+  z-index: 20;
   pointer-events: none;
+  will-change: transform;
 }
 
-/* Stop movement when sitting */
-.walking-character:has(.character-sitting-sprite) {
-  animation-play-state: paused;
+.character-flip {
+  width: 96px;
+  height: 64px;
+  transform-origin: bottom center;
+  transform: scale(1.95);
 }
 
-/* Add bounce effect when jumping */
-.walking-character:has(.character-jump-sprite) {
-  animation: walkAcross 25s linear infinite, characterBounce 0.5s ease-in-out infinite;
-}
-
-@keyframes characterBounce {
-
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-55px);
-  }
+.walking-character.flipped .character-flip {
+  transform: scale(-1.95, 1.95);
 }
 
 .character-sitting-sprite {
-  width: 128px;
-  height: 128px;
-  background: url('/projects/Character-NoWeapon-Sitting.png') -1408px 0 no-repeat;
-  /* Start at last frame */
-  background-size: 1536px 128px;
-  /* 12 frames * 128px width */
+  width: 96px;
+  height: 64px;
+  background: url('/projects/Character-NoWeapon-Sitting.png') 0 0 no-repeat;
+  background-size: 1152px 64px;
+  /* 12 frames * 96px */
+  animation: sittingCycle 0.65s steps(11) 1 forwards;
   image-rendering: pixelated;
-  filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.3)) brightness(1.1);
-  opacity: 1;
-  z-index: 10;
-  /* No animation - just show the final sitting frame */
+  filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.35));
 }
 
 @keyframes sittingCycle {
@@ -69,50 +55,30 @@
   }
 
   100% {
-    background-position: -1408px 0;
-    /* 11 frames * 128px - last visible frame */
+    background-position: -1056px 0;
   }
 }
 
 .character-sprite {
-  width: 128px;
-  height: 128px;
+  width: 96px;
+  height: 64px;
   background: url('/projects/Character-NoWeapon-Walk.png') 0 0 no-repeat;
-  background-size: 1536px 128px;
-  /* 12 frames * 128px width */
-  animation: walkCycle 2s steps(10) infinite;
+  background-size: 960px 64px;
+  /* 10 frames * 96px */
+  animation: walkCycle 1s steps(10) infinite;
   image-rendering: pixelated;
-  filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.3));
-  opacity: 1;
-  /* Ensure full visibility */
+  filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.35));
 }
 
 .character-jump-sprite {
-  width: 128px;
-  height: 128px;
+  width: 96px;
+  height: 64px;
   background: url('/projects/Character-NoWeapon-Jump.png') 0 0 no-repeat;
-  background-size: 768px 128px;
-  /* 6 frames * 128px width */
-  animation: jumpCycle 1s steps(6) infinite;
+  background-size: 576px 64px;
+  /* 6 frames * 96px */
+  animation: jumpCycle 0.55s steps(6) infinite;
   image-rendering: pixelated;
-  filter: drop-shadow(3px 3px 8px rgba(0, 0, 0, 0.5)) brightness(1.2);
-  /* Enhanced visibility */
-  transform: translateY(-20px);
-  /* Jump effect */
-  opacity: 1;
-  /* Ensure full visibility */
-  z-index: 10;
-  /* Ensure it's above other elements */
-}
-
-@keyframes walkAcross {
-  0% {
-    left: -128px;
-  }
-
-  100% {
-    left: calc(100% + 128px);
-  }
+  filter: drop-shadow(3px 3px 6px rgba(0, 0, 0, 0.45));
 }
 
 @keyframes walkCycle {
@@ -121,8 +87,7 @@
   }
 
   100% {
-    background-position: -1536px 0;
-    /* 12 frames * 128px */
+    background-position: -960px 0;
   }
 }
 
@@ -132,22 +97,7 @@
   }
 
   100% {
-    background-position: -768px 0;
-    /* 6 frames * 128px */
-  }
-}
-
-@keyframes jumpBounce {
-  0% {
-    transform: translateY(-20px) scale(1);
-  }
-
-  50% {
-    transform: translateY(-60px) scale(1.1);
-  }
-
-  100% {
-    transform: translateY(-20px) scale(1);
+    background-position: -576px 0;
   }
 }
 
@@ -171,8 +121,8 @@
   display: block;
   font-family: 'Press Start 2P', cursive;
   font-size: 3rem;
-  color: #ffffff;
-  margin: 0 0 100px 0;
+  color: #231f1b;
+  margin: 0 0 36px 0;
   text-align: center;
   letter-spacing: 2px;
 }
@@ -183,15 +133,42 @@
   display: block;
   font-family: 'Press Start 2P', cursive;
   font-size: 0.8rem;
-  color: #e6c521;
+  color: #b37d00;
   margin: 0 0 60px 0;
   text-align: center;
   letter-spacing: 1px;
 }
 
+.projects-comms-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 76px;
+}
+
+.comms-arena-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.projects-raider {
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-bottom: -4px;
+}
+
+@media (max-width: 768px) {
+  .projects-raider {
+    display: none;
+  }
+}
+
 .projects-grid {
   all: initial;
   box-sizing: border-box;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 30px;
@@ -205,8 +182,9 @@
   all: initial;
   box-sizing: border-box !important;
   display: block;
-  background-color: #000000;
-  border: 2px solid #ffffff;
+  background-color: rgba(255, 251, 238, 0.48);
+  border: 2px solid #231f1b;
+  box-shadow: 5px 5px 0 rgba(35, 31, 27, 0.14);
   padding: 0;
   text-align: left;
   transition: all 0.15s ease;
@@ -236,8 +214,8 @@
   right: 0;
   height: 3px;
   background: linear-gradient(to right,
-      #d3b41a 0,
-      #d3b41a 6px,
+      #b8292f 0,
+      #b8292f 6px,
       transparent 6px,
       transparent 16px);
   background-size: 16px 100%;
@@ -259,24 +237,22 @@
   display: flex !important;
   align-items: center;
   justify-content: center;
-  background: repeating-linear-gradient(
-    45deg,
-    #0a0a0a,
-    #0a0a0a 10px,
-    #111111 10px,
-    #111111 20px
-  );
-  border-bottom: 2px solid #333;
+  background: repeating-linear-gradient(-45deg,
+      transparent,
+      transparent 10px,
+      rgba(35, 31, 27, 0.06) 10px,
+      rgba(35, 31, 27, 0.06) 12px);
+  border-bottom: 1.5px dashed rgba(35, 31, 27, 0.45);
 }
 
 .placeholder-text {
   font-family: 'Press Start 2P', cursive;
   font-size: 0.7rem;
-  color: #e6c521;
+  color: #16161d;
   letter-spacing: 2px;
   text-align: center;
   padding: 10px;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .projects-container .project-img {
@@ -308,7 +284,7 @@
 
 .project-card:hover {
   transform: translate(-2px, -2px) scale(1.02);
-  box-shadow: 12px 12px 0 #000000;
+  box-shadow: 12px 12px 0 #16161d;
 }
 
 .project-card:active {
@@ -323,7 +299,7 @@
   display: block;
   font-family: 'Press Start 2P', cursive;
   font-size: 1rem;
-  color: #e6c521;
+  color: #16161d;
   margin: 0 0 15px 0;
   line-height: 1.4;
   word-wrap: break-word;
@@ -335,7 +311,7 @@
   display: block;
   font-family: 'Courier New', cursive;
   font-size: 1rem;
-  color: #ffffff;
+  color: #444450;
   line-height: 1.6;
   margin: 0 0 20px 0;
   word-wrap: break-word;
@@ -355,12 +331,12 @@
   all: initial;
   box-sizing: border-box;
   display: inline-block;
-  background-color: #ffffff;
-  color: #000000;
+  background-color: transparent;
+  color: #231f1b;
   font-family: 'Press Start 2P', cursive;
   font-size: 0.5rem;
   padding: 4px 8px;
-  border: 1px solid #ffffff;
+  border: 1.5px solid rgba(35, 31, 27, 0.6);
   white-space: nowrap;
 }
 
@@ -377,8 +353,8 @@
   all: initial;
   box-sizing: border-box !important;
   display: inline-block;
-  background-color: #fef900;
-  color: #000000;
+  background-color: #1e1b18;
+  color: #fffdf8;
 
   font-family: 'Press Start 2P', cursive;
   font-size: 0.6rem;
@@ -399,34 +375,34 @@
   left: 1.5px;
   right: 1.5px;
   bottom: 1.5px;
-  border: 2px dashed #000000;
+  border: 2px dashed rgba(255, 253, 248, 0.4);
   border-radius: 2px;
   pointer-events: none;
 }
 
 .project-btn:hover {
   transform: translate(-2px, -2px) scale(1.02);
-  box-shadow: 6px 6px 0 #000000;
-  background-color: #e6c521;
-  color: #000000;
+  box-shadow: 6px 6px 0 #1e1b18;
+  background-color: #b8292f;
+  color: #fffdf8;
 }
 
 .project-btn:hover::after {
-  border-color: #000000;
+  border-color: rgba(255, 253, 248, 0.55);
 }
 
 .project-btn:active {
   transform: translate(1px, 1px) scale(1);
-  box-shadow: 2px 2px 0 #000000;
+  box-shadow: 2px 2px 0 #1e1b18;
   transition: all 0.05s ease;
 }
 
 .project-btn:visited {
-  color: #e6c521;
+  color: #fffdf8;
 }
 
 .project-btn:hover:visited {
-  color: #000000;
+  color: #fffdf8;
 }
 
 /* Responsive Design */
@@ -437,12 +413,32 @@
 
   .projects-title {
     font-size: 1.5rem;
-    margin-bottom: 8px;
+    margin-bottom: 70px;
   }
 
   .projects-subtitle {
     font-size: 0.7rem;
     margin-bottom: 40px;
+  }
+
+  .projects-comms-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 76px;
+  }
+
+  .projects-raider {
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-bottom: -4px;
+  }
+
+  @media (max-width: 768px) {
+    .projects-raider {
+      display: none;
+    }
   }
 
   .projects-grid {
@@ -460,11 +456,6 @@
 
   .projects-container .project-image {
     height: 180px;
-  }
-
-  .walking-character {
-    top: 80px;
-    animation-duration: 12s;
   }
 
   .project-title {

@@ -1,0 +1,94 @@
+.swat-dialog {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: rgba(255, 253, 248, 0.75);
+  border: 2px solid #1e1b18;
+  box-shadow: 4px 4px 0 rgba(30, 27, 24, 0.16);
+  max-width: 460px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.swat-dialog.clickable {
+  cursor: pointer;
+}
+
+.swat-dialog.clickable:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 #b8292f;
+}
+
+.swat-portrait-box {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  background: #ede6d6;
+  border: 2px solid #1e1b18;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.swat-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.swat-dialog-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.swat-dialog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.swat-speaker {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.52rem;
+  color: #b8292f;
+  letter-spacing: 1px;
+}
+
+.swat-mood-badge {
+  font-family: 'Courier New', monospace;
+  font-size: 0.65rem;
+  font-weight: bold;
+  color: #5c564e;
+  border: 1px solid rgba(30, 27, 24, 0.3);
+  padding: 1px 5px;
+}
+
+.swat-dialog-line {
+  font-family: 'Courier New', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e1b18;
+  margin: 0;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .swat-portrait-box {
+    width: 52px;
+    height: 52px;
+  }
+
+  .swat-dialog-line {
+    font-size: 0.78rem;
+  }
+}
+
